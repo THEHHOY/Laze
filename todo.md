@@ -6,3 +6,4 @@
 - [X] UI Library
 - [X] Custom input event system for session
 - [ ] Implement startup scripts in system/init and starting them in the init process
+- [ ] Implement a better path sanitization
