@@ -157,7 +157,7 @@ while true do
         else
             error("SystemUI is gone!")
         end
-    if ev[1] == "ipc.message" then
+    elseif ev[1] == "ipc.message" then
         local msg = ev[3]
         handleIPC(ev[2],msg)
     elseif ev[1] == "mouse_click" then
