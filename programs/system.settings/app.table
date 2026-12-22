@@ -1,0 +1,5 @@
+{
+    displayName = "Settings",
+    description = "The system settings.",
+    developer = "HHOY"
+}

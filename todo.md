@@ -1,0 +1,7 @@
+- [ ] App pausing feature
+- [ ] Settings app
+- [ ] Themes?
+- [ ] Setup
+- [ ] Upgrade browser
+- [ ] UI Library
+- [ ] Custom input event system for session

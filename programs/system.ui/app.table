@@ -1,0 +1,5 @@
+{
+    displayName = "SystemUI",
+    description = "The default system UI application with the home screen and lock screen",
+    developer = "HHOY"
+}

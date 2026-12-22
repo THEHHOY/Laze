@@ -1,0 +1,19 @@
+{
+  {
+    {
+      "\x80\x83\x94",
+      "000",
+      "eee",
+    },
+    {
+      "\x80\x8c\x80",
+      "0e0",
+      "e0e",
+    },
+  },
+  version = "1.0.0",
+  creator = "prototuipe",
+  width = 3,
+  height = 2,
+  animated = false,
+}

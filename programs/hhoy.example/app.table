@@ -1,0 +1,5 @@
+{
+    displayName = "Example App",
+    description = "An example app that showcases different features of Laze.",
+    developer = "HHOY"
+}

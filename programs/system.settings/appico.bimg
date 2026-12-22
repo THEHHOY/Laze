@@ -1,0 +1,19 @@
+{
+  {
+    {
+      "\x86\x8d\x9d",
+      "f88",
+      "8ff",
+    },
+    {
+      "\x91\x93\x98",
+      "fff",
+      "888",
+    },
+  },
+  version = "1.0.0",
+  creator = "prototuipe",
+  width = 3,
+  height = 2,
+  animated = false,
+}
