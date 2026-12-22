@@ -149,7 +149,14 @@ while true do
     end
 
     local ev = coroutine.yield("pullEvent","any")
-
+    if ev[1] == "process_died" then
+        if prg.pid ~= systemui then
+            userPrograms[prg] = nil
+            table.remove(appSwitchOrder,selected)
+            selected = #appSwitchOrder
+        else
+            error("SystemUI is gone!")
+        end
     if ev[1] == "ipc.message" then
         local msg = ev[3]
         handleIPC(ev[2],msg)

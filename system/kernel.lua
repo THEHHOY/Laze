@@ -132,7 +132,7 @@ local vfs = {}
 do
     function vfs.create(mPath)
         local function getVfsPath(path)
-            return fs.combine(mPath,fs.combine(path))
+            return fs.combine(mPath,fs.combine(path)):gsub(".","/")
         end
 
         local function createWrapper(fsFunc)
