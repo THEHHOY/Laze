@@ -1,8 +1,8 @@
-- [ ] App pausing feature
+- [X] App pausing feature
 - [ ] Settings app
 - [ ] Themes?
 - [ ] Setup
 - [ ] Upgrade browser
 - [X] UI Library
-- [ ] Custom input event system for session
+- [X] Custom input event system for session
 - [ ] Implement startup scripts in system/init and starting them in the init process
