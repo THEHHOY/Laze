@@ -173,7 +173,7 @@ while true do
                         prg.paused = not prg.paused
                         syscall("pauseProc",prg.pid,prg.paused)
                     elseif ev[3] == 2 then
-                        if prg ~= systemui then
+                        if prg.pid ~= systemui then
                             userPrograms[prg] = nil
                             table.remove(appSwitchOrder,selected)
                             selected = #appSwitchOrder
