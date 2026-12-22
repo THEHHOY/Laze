@@ -53,6 +53,29 @@ local function recovery()
     end
 end
 
+if fs.exists("crash.dump") then
+    term.setBackgroundColor(2^15)
+    term.setTextColor(0x0)
+    term.setCursorPos(1,1)
+    term.write("a critical crash has occured.")
+    term.setCursorPos(1,2)
+    term.write("You can continue using this")
+    term.setCursorPos(1,3)
+    term.write("phone after bringing it to a")
+    term.setCursorPos(1,4)
+    term.write("service station.")
+    term.setCursorPos(1,h)
+    term.write("[R]ecovery [S]hutdown")
+    while true do
+        local ev = {coroutine.yield("char")}
+        if ev[2] == "r" then
+            recovery()
+        elseif ev[2] == "s" then
+            os.shutdown()
+        end
+    end
+end
+
 while true do
     local ev = {coroutine.yield()}
     if ev[1] == "timer" and ev[2] == timer then
@@ -61,16 +84,23 @@ while true do
         recovery()
     end
 end
+local traceback;
+xpcall(function ()
+    if fs.exists("system/kernel.lua") then
+        local f = fs.open("system/kernel.lua","r")
+        local code = f.readAll()
+        f.close()
+        local func, err = load(code, "=kernel")
+        if not func then error(err) end
+        func()
+    else
+        error("Error while booting: kernel not found")
+    end
 
-if fs.exists("system/kernel.lua") then
-    local f = fs.open("system/kernel.lua","r")
-    local code = f.readAll()
-    f.close()
-    local func, err = load(code, "=kernel")
-    if not func then error(err) end
-    func()
-else
-    error("Error while booting: kernel not found")
-end
-
-coroutine.yield("char")
+end,function(err)
+    traceback = debug.traceback(err)
+end)
+local dmp = fs.open("crash.dump","w")
+dmp.write(traceback or "Unexpected exit from the kernel")
+dmp.close()
+os.reboot()

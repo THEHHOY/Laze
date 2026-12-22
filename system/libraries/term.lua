@@ -5,6 +5,7 @@ local term = {}
 local buff = {}
 term.buff = buff
 
+-- Makes the buffer what you use to send to session
 function buff.new(w,h)
     local buffer = {}
     local obj = {}

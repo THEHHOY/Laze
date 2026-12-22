@@ -3,13 +3,23 @@
 
 -- Also handles running applications tied to the session and the screen.
 
+local inputEvents = {
+    ["char"] = true;
+    ["key"] = true;
+    ["key_up"] = true;
+    ["mouse_click"] = true;
+    ["mouse_scroll"] = true;
+    ["mouse_up"] = true;
+    ["mouse_drag"] = true;
+    ["modem_message"] = true;
+}
+
 local bimg = require("bimg")
 
 local w, h = term.getSize()
 
 local userPrograms = {}
-
-local focused;
+local appSwitchOrder = {}
 
 local function runProgramInUser(path,name,systemApp)
     local pid = syscall("launchApp",path,3)
@@ -19,10 +29,13 @@ local function runProgramInUser(path,name,systemApp)
         displayName = name,
         permission = {},
         system = systemApp,
+        paused = false,
         buff = {}
     }
 
     userPrograms[pid] = obj
+
+    table.insert(appSwitchOrder,pid)
 
     return pid
 end
@@ -30,8 +43,13 @@ end
 local function runApplication(name,systemApp)
     local path = fs.combine("/programs/",fs.combine(name),"main.lua")
     local id = runProgramInUser(path,name,systemApp)
-    focused = id
+    syslog.debug("Launched: "..name)
     return id
+end
+
+local function bumpApplication(index)
+    local pid = table.remove(appSwitchOrder,index)
+    table.insert(appSwitchOrder,pid)
 end
 
 local bottom;
@@ -101,10 +119,14 @@ end
 
 local systemui = runApplication("system.ui",true)
 
-while true do
-    if userPrograms[focused] then
-        local prg = userPrograms[focused]
+local appSwitchMenu = false;
 
+local selected = #appSwitchOrder
+
+while true do
+    if not appSwitchMenu then selected = #appSwitchOrder end
+    local prg = userPrograms[appSwitchOrder[selected]]
+    if prg then
         for i,a in ipairs(prg.buff) do
             term.setCursorPos(1,i)
             term.blit(table.unpack(a))
@@ -117,6 +139,15 @@ while true do
         ("7"):rep(#bottom)
     )
 
+    if appSwitchMenu and prg then
+        term.setCursorPos(1,h)
+        term.blit(
+            (prg.paused and "C" or "P").."S".."<>",
+            "0000",
+            "7777"
+        )
+    end
+
     local ev = coroutine.yield("pullEvent","any")
 
     if ev[1] == "ipc.message" then
@@ -125,11 +156,42 @@ while true do
     elseif ev[1] == "mouse_click" then
         if ev[4] == h then
             if ev[3] == homeButtonPos then
-                focused = systemui
+                for id,pid in ipairs(appSwitchOrder) do
+                    if pid == systemui then
+                        bumpApplication(id)
+                    end
+                end
+            elseif ev[3] == switchButtonPos then
+                appSwitchMenu = not appSwitchMenu
+                if not appSwitchMenu then
+                    bumpApplication(selected)
+                    selected = #appSwitchOrder
+                end
+            else
+                if appSwitchMenu and prg then
+                    if ev[3] == 1 then
+                        prg.paused = not prg.paused
+                        syscall("pauseProc",prg.pid,prg.paused)
+                    elseif ev[3] == 2 then
+                        if prg ~= systemui then
+                            userPrograms[prg] = nil
+                            table.remove(appSwitchOrder,selected)
+                            selected = #appSwitchOrder
+                        end
+                    elseif ev[3] == 3 then
+                        selected = math.max(selected-1,1)
+                    elseif ev[3] == 4 then
+                        selected = math.min(selected+1,#appSwitchOrder)
+                    end
+                end
             end
         end
     elseif ev[1] == "term_resize" then
         w,h = term.getSize()
         resizeBottomBar()
+    end
+    
+    if inputEvents[ev[1]] then
+        syscall("queueEvent", appSwitchOrder[#appSwitchOrder], ev)
     end
 end

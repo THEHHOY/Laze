@@ -26,7 +26,7 @@ while true do
         for name,pid in pairs(services) do
             if ev[2] == pid then
                 if name == "session" then
-                    syslog.critical("Session has crashed unexpectedly")
+                    error("Session has crashed unexpectedly")
                 end
             end
         end

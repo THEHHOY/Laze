@@ -3,5 +3,6 @@
 - [ ] Themes?
 - [ ] Setup
 - [ ] Upgrade browser
-- [ ] UI Library
+- [X] UI Library
 - [ ] Custom input event system for session
+- [ ] Implement startup scripts in system/init and starting them in the init process

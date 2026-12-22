@@ -5,6 +5,17 @@ local arg = {
     disableDebugLog = false
 }
 
+local inputEvents = {
+    ["char"] = true;
+    ["key"] = true;
+    ["key_up"] = true;
+    ["mouse_click"] = true;
+    ["mouse_scroll"] = true;
+    ["mouse_up"] = true;
+    ["mouse_drag"] = true;
+    ["modem_message"] = true;
+}
+
 local syscalls = {}
 local currentPID = 0
 
@@ -309,6 +320,7 @@ do
             path = path,
             pid = #processes + 1,
             sharedVfs = false,
+            paused = false
         }
         debug.sethook(proc.cor,function()
             coroutine.yield("preempt")
@@ -318,12 +330,19 @@ do
         return proc.pid
     end
 
+    function process.pause(pid,bool)
+        processes[pid].paused = bool 
+    end
+
     function process.resume(pid,ev,queueEvent)
         currentPID = pid
         local proc = processes[pid]
         if queueEvent then
-            table.insert(proc.evQueue,ev)
+            if not (proc.level > 2 and inputEvents[ev[1]]) then
+                table.insert(proc.evQueue,ev)
+            end
         end
+        if proc.paused then return end
         if proc then
             local function proCrash(ret)
                 if not ret[2]:find("exit") then
@@ -468,6 +487,10 @@ registerSyscall("ipc.send",3,function(id,rec,msg)
     process.sendIPC(currentPID,rec,msg)
 end)
 
+registerSyscall("queueEvent",1,function(id,pid,ev)
+    process.queueEvent(pid,ev)
+end)
+
 registerSyscall("givePermissionToProcess", 1, function(id,pid,perm)
     if not processes[pid] then error("Process not found") end
     if perm == "sharedFS" then
@@ -476,6 +499,10 @@ registerSyscall("givePermissionToProcess", 1, function(id,pid,perm)
     else
         error("Permission not found..")
     end
+end)
+
+registerSyscall("pauseProc", 1, function(id,pid,bool)
+    process.pause(pid,bool)
 end)
 
 process.registerApi("syslog",syslog)
@@ -532,6 +559,8 @@ end)
 process.spawnProgram("system/programs/init.lua",0)
 
 local cycleClock = os.startTimer(0.05)
+
+-- error("BAD ACTOR!")
 
 while true do
     local ev = table.pack(coroutine.yield())

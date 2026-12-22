@@ -17,6 +17,11 @@ local term = terminal.buff.new(w,h)
 
 local n = 1
 
-term.write("Hello, World from this program!")
+while true do
+    term.write(tostring(n))
+    session.flushBuffer(term.getBuffer())
 
-session.flushBuffer(term.getBuffer())
+    coroutine.yield("pullEvent","any")
+
+    n = n + 1
+end
